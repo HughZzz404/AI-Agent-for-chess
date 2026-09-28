@@ -1,0 +1,366 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Chess Analysis Agent",
+    "locale": "zh-CN",
+    "subtitle": "Dify Chatflow 编排、棋谱分析与理论问答知识检索",
+    "quality_profile": "showcase",
+    "visual_preset": "signal-flow",
+    "viewBox": [
+      1280,
+      760
+    ]
+  },
+  "components": [
+    {
+      "id": "user-input",
+      "type": "external",
+      "label": "用户输入",
+      "pos": [
+        70,
+        130
+      ],
+      "size": [
+        140,
+        64
+      ]
+    },
+    {
+      "id": "document-extractor",
+      "type": "backend",
+      "label": "文档提取器",
+      "pos": [
+        270,
+        130
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "input-branch",
+      "type": "backend",
+      "label": "条件分支",
+      "sublabel": "含着法特征“1. ”？",
+      "pos": [
+        505,
+        112
+      ],
+      "size": [
+        230,
+        100
+      ]
+    },
+    {
+      "id": "extract-pgn",
+      "type": "backend",
+      "label": "提取 PGN",
+      "pos": [
+        175,
+        265
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "analyze-game",
+      "type": "backend",
+      "label": "ANALYZE_GAME",
+      "sublabel": "MCP 工具",
+      "pos": [
+        385,
+        265
+      ],
+      "size": [
+        175,
+        64
+      ]
+    },
+    {
+      "id": "engine-summary",
+      "type": "backend",
+      "label": "整理引擎摘要",
+      "pos": [
+        175,
+        355
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "llm-game",
+      "type": "backend",
+      "label": "LLM",
+      "pos": [
+        385,
+        355
+      ],
+      "size": [
+        175,
+        64
+      ]
+    },
+    {
+      "id": "game-reply",
+      "type": "external",
+      "label": "直接回复",
+      "pos": [
+        280,
+        450
+      ],
+      "size": [
+        175,
+        56
+      ]
+    },
+    {
+      "id": "knowledge-retrieval",
+      "type": "backend",
+      "label": "知识检索",
+      "sublabel": "RagFlow 外部知识库",
+      "pos": [
+        805,
+        265
+      ],
+      "size": [
+        235,
+        64
+      ]
+    },
+    {
+      "id": "llm-theory",
+      "type": "backend",
+      "label": "LLM 2",
+      "pos": [
+        835,
+        355
+      ],
+      "size": [
+        175,
+        64
+      ]
+    },
+    {
+      "id": "theory-reply",
+      "type": "external",
+      "label": "直接回复",
+      "pos": [
+        835,
+        450
+      ],
+      "size": [
+        175,
+        56
+      ]
+    },
+    {
+      "id": "fastmcp-stockfish",
+      "type": "backend",
+      "label": "FastMCP + Stockfish 引擎",
+      "sublabel": "analyze_game / best_moves / evaluate_position",
+      "pos": [
+        170,
+        610
+      ],
+      "size": [
+        410,
+        110
+      ]
+    },
+    {
+      "id": "ragflow-knowledge",
+      "type": "database",
+      "label": "RagFlow 知识库",
+      "sublabel": "开局原则 / 战术与局面 / 残局技巧\n(nomic-embed-text 向量化)",
+      "pos": [
+        790,
+        610
+      ],
+      "size": [
+        410,
+        110
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Dify Chatflow（编排层）",
+      "wraps": [
+        "user-input",
+        "document-extractor",
+        "input-branch",
+        "extract-pgn",
+        "analyze-game",
+        "engine-summary",
+        "llm-game",
+        "game-reply",
+        "knowledge-retrieval",
+        "llm-theory",
+        "theory-reply"
+      ],
+      "pad": 48
+    }
+  ],
+  "connections": [
+    {
+      "id": "input-to-extractor",
+      "from": "user-input",
+      "to": "document-extractor",
+      "label": "",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "extractor-to-branch",
+      "from": "document-extractor",
+      "to": "input-branch",
+      "label": "",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "branch-to-game",
+      "from": "input-branch",
+      "to": "extract-pgn",
+      "label": "含着法特征",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "branch-to-theory",
+      "from": "input-branch",
+      "to": "knowledge-retrieval",
+      "label": "理论问题",
+      "fromSide": "right",
+      "toSide": "top"
+    },
+    {
+      "id": "pgn-to-mcp",
+      "from": "extract-pgn",
+      "to": "analyze-game",
+      "label": "",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "mcp-to-summary",
+      "from": "analyze-game",
+      "to": "engine-summary",
+      "label": "引擎结果",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "summary-to-llm",
+      "from": "engine-summary",
+      "to": "llm-game",
+      "label": "",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "llm-to-game-reply",
+      "from": "llm-game",
+      "to": "game-reply",
+      "label": "",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "retrieval-to-llm",
+      "from": "knowledge-retrieval",
+      "to": "llm-theory",
+      "label": "检索上下文",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelDy": 24
+    },
+    {
+      "id": "llm-to-theory-reply",
+      "from": "llm-theory",
+      "to": "theory-reply",
+      "label": "",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "mcp-service",
+      "from": "fastmcp-stockfish",
+      "to": "analyze-game",
+      "label": "SSE :9002",
+      "variant": "emphasis",
+      "fromSide": "right",
+      "toSide": "right",
+      "via": [
+        [
+          650,
+          665
+        ],
+        [
+          650,
+          297
+        ],
+        [
+          600,
+          297
+        ]
+      ]
+    },
+    {
+      "id": "ragflow-service",
+      "from": "ragflow-knowledge",
+      "to": "knowledge-retrieval",
+      "label": "HTTP :50003",
+      "variant": "emphasis",
+      "fromSide": "left",
+      "toSide": "left",
+      "via": [
+        [
+          760,
+          665
+        ],
+        [
+          760,
+          297
+        ],
+        [
+          765,
+          297
+        ]
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "编排层",
+      "items": [
+        "Dify Chatflow 接收用户输入并提取文档内容",
+        "根据着法特征在棋谱分析与理论问答之间分流"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "棋谱分析",
+      "items": [
+        "通过 SSE :9002 调用 FastMCP + Stockfish",
+        "整理引擎摘要后交给 LLM 生成回复"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "理论问答",
+      "items": [
+        "通过 HTTP :50003 检索 RagFlow 外部知识库",
+        "使用 LLM 2 基于检索上下文直接回复"
+      ]
+    }
+  ]
+}
