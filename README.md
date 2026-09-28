@@ -1,4 +1,4 @@
-# ♟️ AI 国际象棋分析 Agent
+# AI 国际象棋分析 Agent
 
 > 粘贴一盘棋谱 → Stockfish 引擎逐着评估 → 大模型生成中文复盘报告并给出改进建议
 
@@ -10,7 +10,7 @@
 
 ---
 
-## ✨ 功能
+## 功能
 
 | 能力 | 说明 |
 |---|---|
@@ -22,39 +22,15 @@
 
 ---
 
-## 🏗️ 架构
+## 架构
 
-```
-                    ┌──────────────────────── Dify Chatflow（编排层）────────────────────────┐
-                    │                                                                        │
-  用户输入 ──▶ 文档提取器 ──▶ 条件分支（输入是否含着法特征 "1. " ?）                         │
-                    │                                                                        │
-        ┌───────────┴──── 分支一：棋谱分析 ───────────┐   ┌──── 分支二：理论问答 ──────────┐ │
-        │  提取 PGN                                    │   │  知识检索（RagFlow 外部知识库） │ │
-        │      ↓                                       │   │        ↓                        │ │
-        │  ANALYZE_GAME（MCP 工具）──────────────────┐ │   │  LLM 2                          │ │
-        │      ↓                                     │ │   │        ↓                        │ │
-        │  整理引擎摘要                               │ │   │  直接回复                       │ │
-        │      ↓                                     │ │   └─────────────────────────────────┘ │
-        │     LLM                                    │ │                                        │
-        │      ↓                                     │ │                                        │
-        │  直接回复                                   │ │                                        │
-        └────────────────────────────────────────────┘ │                                        │
-                    └────────────────────────────────────────────────────────────────────────┘
-                                    ▲                                   ▲
-                                    │ SSE :9002                         │ HTTP :50003
-                    ┌───────────────┴───────────────┐   ┌───────────────┴───────────────┐
-                    │  FastMCP + Stockfish 引擎      │   │  RagFlow 知识库                │
-                    │  analyze_game / best_moves /   │   │  开局原则 / 战术与局面 / 残局技巧 │
-                    │  evaluate_position             │   │  （nomic-embed-text 向量化）    │
-                    └───────────────────────────────┘   └───────────────────────────────┘
-```
+![image]()
 
 **引擎算棋、模型讲棋**：LLM 的上下文只绑定"整理引擎摘要"节点的输出，提示词明确禁止编造棋局内容。
 
 ---
 
-## 📁 目录结构
+## 目录结构
 
 ```
 .
@@ -73,7 +49,7 @@
 │   ├── opera_game.pgn          # 示例棋局：Opera Game（Morphy 1858，33 半回合，白胜）
 │   └── ruy_lopez_short.pgn     # 短局示例（20 步，适合快速验证）
 ├── dify/
-│   ├── chess-analysis-agent.chatflow.yml   # ⭐ Dify 工作流 DSL，可直接导入
+│   ├── chess-analysis-agent.chatflow.yml   # Dify 工作流 DSL，可直接导入
 │   └── README.md                           # 导入步骤与导入后需重新绑定的项
 ├── docs/
 │   ├── CONTEXT.md              # 术语表 / 领域模型
@@ -89,7 +65,7 @@
 
 ---
 
-## 🚀 快速开始
+## 快速开始
 
 ### 0. 前置条件
 
@@ -152,7 +128,7 @@ bash scripts/start_mcp.sh
 | `best_moves` | `fen`, `depth`, `multipv` | 单一局面的引擎候选着法（MultiPV） |
 | `evaluate_position` | `fen`, `depth` | 单一局面的白方胜率与最佳着法 |
 
-> ⚠️ 默认端口是 **9002**（不是 9000）。如果你本机 9000 空闲，可自行改 `src/mcp_server.py` 末尾的 `port=`。
+> 默认端口是 **9002**（不是 9000）。如果你本机 9000 空闲，可自行改 `src/mcp_server.py` 末尾的 `port=`。
 > 注意 9002 是从宿主机访问用的端口；Dify 运行在容器中时请用 `http://host.docker.internal:9002/sse`。
 
 ### 5. 部署 Dify / RagFlow / Ollama
@@ -200,7 +176,7 @@ docker exec -it ollama ollama pull nomic-embed-text
 
 ---
 
-## 💻 使用
+## 使用
 
 ### 命令行
 
@@ -247,7 +223,7 @@ curl -X POST "http://<你的Dify地址>/v1/chat-messages" \
 
 ---
 
-## 🔍 实现要点
+## 实现要点
 
 **为什么用"胜率损失"而不是"丢分"？**
 直接用厘兵（centipawn）差值会被将杀分数污染（`mate` 会变成 ±100000，差值失去意义）。
@@ -264,7 +240,7 @@ MCP（Model Context Protocol）让工具的入参/出参带自描述 schema，Di
 
 ---
 
-## 🐛 已知问题
+## 已知问题
 
 见 [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md)，涵盖：
 
@@ -276,11 +252,11 @@ MCP（Model Context Protocol）让工具的入参/出参带自描述 schema，Di
 
 ---
 
-## 📄 License
+## License
 
 [MIT](LICENSE)
 
-## 🙏 致谢
+## 致谢
 
 - [Stockfish](https://stockfishchess.org/) —— 开源国际象棋引擎
 - [python-chess](https://github.com/niklasf/python-chess) —— 棋局解析与引擎通信
