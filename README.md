@@ -24,7 +24,7 @@
 
 ## 架构
 
-![image]()
+![image](https://github.com/HughZzz404/AI-Agent-for-chess/blob/main/chess-analysis-agent.png)
 
 **引擎算棋、模型讲棋**：LLM 的上下文只绑定"整理引擎摘要"节点的输出，提示词明确禁止编造棋局内容。
 
